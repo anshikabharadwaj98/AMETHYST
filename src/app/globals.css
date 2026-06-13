@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  /* Cinematic Dark Theme Palette (OKLCH) */
+  --color-bg-base: oklch(0.12 0.015 250);         /* Deep Obsidian Black */
+  --color-bg-panel: oklch(0.15 0.015 250);        /* Muted Charcoal Panel */
+  --color-bg-glass: rgba(15, 15, 22, 0.55);
+  --color-fg-base: oklch(0.93 0.01 250);          /* Vibrant Off-White */
+  --color-fg-muted: oklch(0.70 0.01 250);         /* Medium Gray */
+  --color-fg-dim: oklch(0.48 0.01 250);           /* Slate Gray */
+
+  /* Accents */
+  --color-accent-primary: oklch(0.62 0.18 295);    /* Amethyst Violet */
+  --color-accent-secondary: oklch(0.65 0.15 330);  /* Deep Rose */
+  --color-accent-glow: oklch(0.62 0.18 295 / 0.12);
+  --color-border-glass: rgba(255, 255, 255, 0.07);
+  --color-border-muted: oklch(0.22 0.015 250);    /* Obsidian border */
+
+  /* Semantic UI Tokens */
+  --color-fact: oklch(0.68 0.12 210);             /* Ice Blue Fact Node */
+  --color-law: oklch(0.72 0.14 140);              /* Emerald Sage Law Node */
+  --color-entity: oklch(0.75 0.12 50);            /* Amber Ochre Entity Node */
+  --color-chronology: oklch(0.68 0.14 20);        /* Rust Orange Chronology Node */
+
+  /* Typography mapping to next/font variables */
+  --font-display: var(--font-display), "Outfit", "Inter", sans-serif;
+  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), "Fira Code", monospace;
+
+  /* Animation Timings */
+  --animate-fade-in: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-scale-up: scale-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-shimmer: shimmer 2.5s infinite linear;
+}
+
+/* Animations Definition */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-up {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Base Styles */
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: var(--color-bg-base);
+    color: var(--color-fg-base);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden; /* App layout is a viewport-locked grid */
+    background-color: var(--color-bg-base);
+    color: var(--color-fg-base);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--color-fg-base);
+  }
+
+  ::selection {
+    background-color: oklch(0.62 0.18 295 / 0.3);
+    color: var(--color-fg-base);
+  }
+}
+
+/* Custom Scrollbars */
+@layer utilities {
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.3 0.01 250) transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: oklch(0.3 0.01 250);
+    border-radius: 9999px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.4 0.01 250);
+  }
+
+  /* Glassmorphism */
+  .bg-glass {
+    background-color: var(--color-bg-glass);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+  }
+
+  .border-glass {
+    border: 1px solid var(--color-border-glass);
+  }
+
+  .shadow-glow-amethyst {
+    box-shadow: 0 0 30px -10px oklch(0.62 0.18 295 / 0.15);
+  }
+
+  /* Render Isolation and Performance Optimization */
+  .contain-layout {
+    content-visibility: auto;
+    contain: layout style paint;
+  }
+
+  /* Cache View container */
+  .view-cache-hidden {
+    content-visibility: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  @supports not (content-visibility: hidden) {
+    .view-cache-hidden {
+      display: none !important;
+    }
+  }
+}
+
+/* Accessibility: Handles user prefers-reduced-motion queries */
+@property --animation-reduced {
+  syntax: "*";
+  inherits: false;
+  initial-value: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: var(--animation-reduced) !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dialog Animation Configurations (Modern Web Guidance) */
+dialog.dialog-animated {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.3s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.dialog-animated[open] {
+  opacity: 1;
+  transform: scale(1);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+dialog.dialog-animated::backdrop {
+  background-color: rgba(9, 9, 11, 0);
+  transition:
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete,
+    background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog.dialog-animated[open]::backdrop {
+  background-color: rgba(9, 9, 11, 0.85);
+
+  @starting-style {
+    background-color: rgba(9, 9, 11, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.dialog-animated {
+    transform: none !important;
+    transition-duration: 0.1s !important;
+  }
+  @starting-style {
+    dialog.dialog-animated[open] {
+      transform: none !important;
+    }
+  }
+}
